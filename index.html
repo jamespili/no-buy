@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>财富自由模拟器</title>
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-yellow: #ccff00;
+            --black: #121212;
+            --white: #ffffff;
+            --gray: #1e1e1e;
+            --light-gray: #333333;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--black);
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: var(--gray);
+            padding: 24px;
+            border-radius: 20px;
+            border: 1px solid rgba(204, 255, 0, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        h1 {
+            font-family: 'ZCOOL KuaiLe', cursive;
+            color: var(--neon-yellow);
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 32px;
+            letter-spacing: 2px;
+        }
+
+        /* 输入区域优化 */
+        .input-card {
+            background: var(--light-gray);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        input {
+            flex: 2;
+            background: #000;
+            border: 1px solid #444;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 16px; /* 防止iOS缩放 */
+            outline: none;
+        }
+
+        input[type="number"] { flex: 1; }
+
+        input:focus { border-color: var(--neon-yellow); }
+
+        .add-btn {
+            background: var(--neon-yellow);
+            color: black;
+            border: none;
+            padding: 0 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .add-btn:active { transform: scale(0.95); }
+
+        /* 标签云 */
+        .quick-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            background: rgba(255,255,255,0.08);
+            padding: 8px 14px;
+            border-radius: 50px;
+            font-size: 13px;
+            border: 1px solid rgba(255,255,255,0.1);
+            color: #ddd;
+        }
+
+        .tag:active { background: var(--neon-yellow); color: #000; }
+
+        /* 列表展示 */
+        #itemList {
+            font-size: 13px;
+            margin: 15px 0;
+            color: #888;
+            min-height: 20px;
+            line-height: 1.5;
+        }
+
+        /* 海报样式 */
+        #poster {
+            width: 100%;
+            max-width: 380px;
+            background: var(--neon-yellow);
+            color: var(--black);
+            padding: 35px 25px;
+            margin-top: 25px;
+            display: none;
+            flex-direction: column;
+            border-radius: 4px;
+            position: relative;
+            box-shadow: 12px 12px 0px var(--light-gray);
+        }
+
+        .poster-header {
+            font-size: 18px;
+            font-weight: 800;
+            border-bottom: 2px solid black;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .total-amount {
+            font-size: 56px;
+            font-family: 'ZCOOL KuaiLe', sans-serif;
+            font-weight: 900;
+            margin: 10px 0;
+            word-break: break-all;
+        }
+
+        .conversion-item {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 18px;
+            padding-left: 15px;
+            border-left: 4px solid black;
+        }
+
+        .highlight {
+            background: black;
+            color: var(--neon-yellow);
+            padding: 0 6px;
+            margin: 0 2px;
+            border-radius: 3px;
+        }
+
+        .btn-generate {
+            width: 100%;
+            padding: 16px;
+            background: var(--neon-yellow);
+            color: black;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 800;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(204, 255, 0, 0.3);
+        }
+
+        .btn-clear {
+            margin-top: 15px;
+            background: transparent;
+            color: #666;
+            border: none;
+            font-size: 13px;
+            text-decoration: underline;
+        }
+
+        .footer-text {
+            margin-top: 30px;
+            font-size: 11px;
+            opacity: 0.7;
+            text-align: center;
+            border-top: 1px dashed rgba(0,0,0,0.2);
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>如果不买这些破烂</h1>
+        
+        <div class="input-card">
+            <div class="input-group">
+                <input type="text" id="itemInput" placeholder="想买的破烂">
+                <input type="number" id="priceInput" placeholder="¥">
+                <button class="add-btn" onclick="addItem()">加入</button>
+            </div>
+
+            <div class="quick-tags">
+                <div class="tag" onclick="quickAdd('奶茶', 20)">奶茶 ¥20</div>
+                <div class="tag" onclick="quickAdd('外卖送费', 5)">外卖费 ¥5</div>
+                <div class="tag" onclick="quickAdd('视频会员', 25)">会员 ¥25</div>
+                <div class="tag" onclick="quickAdd('情绪化网购', 199)">剁手 ¥199</div>
+                <div class="tag" onclick="quickAdd('打车', 30)">打车 ¥30</div>
+            </div>
+        </div>
+
+        <div id="itemList">已累计: 尚未开启</div>
+        
+        <button class="btn-generate" onclick="generatePoster()">生成平行宇宙报告 →</button>
+        <center><button class="btn-clear" onclick="clearData()">清空数据重新计算</button></center>
+    </div>
+
+    <div id="poster">
+        <div class="poster-header">
+            <span>SAVING REPORT</span>
+            <span id="currentDate">2023.10.24</span>
+        </div>
+        <p style="font-weight: bold;">如果这笔钱没花掉：</p>
+        <div class="total-amount" id="displayTotal">¥0</div>
+        
+        <div class="conversion-list" id="conversionContainer">
+            </div>
+
+        <p style="font-size: 18px; line-height: 1.5;">
+            恭喜！你离<span class="highlight">提前退休</span><br>又近了一步。
+        </p>
+
+        <div class="footer-text">
+            * 基于真实生活成本换算逻辑<br>
+            截图发给那个诱惑你消费的朋友
+        </div>
+    </div>
+
+    <script>
+        let total = 0;
+        let items = [];
+
+        function addItem() {
+            const nameEl = document.getElementById('itemInput');
+            const priceEl = document.getElementById('priceInput');
+            const name = nameEl.value.trim();
+            const price = parseFloat(priceEl.value);
+
+            if (name && !isNaN(price) && price > 0) {
+                items.push(name);
+                total += price;
+                updateList();
+                nameEl.value = '';
+                priceEl.value = '';
+                // 轻微震动反馈
+                if(window.navigator.vibrate) window.navigator.vibrate(10);
+            }
+        }
+
+        function quickAdd(name, price) {
+            items.push(name);
+            total += price;
+            updateList();
+            if(window.navigator.vibrate) window.navigator.vibrate(10);
+        }
+
+        function updateList() {
+            const listEl = document.getElementById('itemList');
+            if (items.length === 0) {
+                listEl.innerText = "已累计: 尚未开启";
+            } else {
+                listEl.innerText = "准备省下: " + items.join('、');
+            }
+        }
+
+        function clearData() {
+            total = 0;
+            items = [];
+            updateList();
+            document.getElementById('poster').style.display = 'none';
+        }
+
+        function generatePoster() {
+            if (total === 0) {
+                alert("先添加几个你想省下的开支吧！");
+                return;
+            }
+
+            // 设置日期
+            const now = new Date();
+            document.getElementById('currentDate').innerText = `${now.getFullYear()}.${now.getMonth()+1}.${now.getDate()}`;
+
+            const container = document.getElementById('conversionContainer');
+            document.getElementById('displayTotal').innerText = `¥${total.toFixed(1)}`;
+            
+            // 真实换算逻辑
+            const conversions = [
+                `够付普通住宅 <span class="highlight">${(total / 0.5).toFixed(0)}</span> 小时的夏季空调电费`,
+                `能买 <span class="highlight">${(total / 32).toFixed(1)}</span> 斤上等新鲜排骨`,
+                `够给爱车加注约 <span class="highlight">${(total / 8).toFixed(1)}</span> 升 95号汽油`,
+                `够覆盖约 <span class="highlight">${(total / 120).toFixed(1)}</span> 个月的物业管理费`,
+                `相当于 <span class="highlight">${(total / 3.5).toFixed(0)}</span> 卷高品质卷筒卫生纸`,
+                `够买 <span class="highlight">${(total / 15).toFixed(1)}</span> 桶 5升纯净水`,
+                `够交 <span class="highlight">${(total / 50).toFixed(1)}</span> 个月的基础手机话费`,
+                `能在超市换购 <span class="highlight">${(total / 1.5).toFixed(0)}</span> 个可降解购物袋`,
+                `够买 <span class="highlight">${(total / 2.5).toFixed(1)}</span> 斤土豆，省着点吃能撑半个月`,
+                `够买 <span class="highlight">${(total / 1.2).toFixed(0)}</span> 枚新鲜鸡蛋，足够全家吃好久`,
+                `够在菜市场买下 <span class="highlight">${(total / 5).toFixed(0)}</span> 大捆新鲜的小油菜`,
+                `够买 <span class="highlight">${(total / 650).toFixed(2)}</span> 克黄金，这才是真正的硬通货`,
+                `如果这笔钱拿去理财，每年能产生 <span class="highlight">${(total * 0.03).toFixed(2)}</span> 元的零花钱`,
+                `够你在失业时多撑 <span class="highlight">${(total / 35).toFixed(1)}</span> 天的极简生活`,
+                `相当于你为未来的退休生活提前充值了 <span class="highlight">${(total / 1).toFixed(0)}</span> 分钟的自由`
+            ];
+
+            // 随机抽取 3-4 项
+            const shuffled = conversions.sort(() => 0.5 - Math.random());
+            const selected = shuffled.slice(0, 4);
+
+            container.innerHTML = selected.map(item => `<div class="conversion-item">${item}</div>`).join('');
+            
+            const poster = document.getElementById('poster');
+            poster.style.display = 'flex';
+            
+            // 滚动到报告区域
+            setTimeout(() => {
+                poster.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+    </script>
+</body>
+</html>
